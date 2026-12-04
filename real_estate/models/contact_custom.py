@@ -11,3 +11,11 @@ class ContactEdit(models.Model):
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=True) 
+    phone = fields.Char(required=True)
+
+    def toggle_active(self):
+        res = super().toggle_active() #متقدرش تعمل ارشيف و انت حاطط ContactEdit لوحدها جوا 
+        for rec in self:
+            rec.write({'comment': 'employee not avilabale'})
+        
+        return res  
