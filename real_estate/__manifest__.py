@@ -31,8 +31,11 @@ Long description of module's purpose
         'views/crm_lead_custom.xml',
         'views/lease.xml',
         'data/lease_sequence.xml',
+        'views/contact_add_feild.xml',
         'views/menu.xml',
     ],
+
+    'appliction':True,
     # only loaded in demonstration mode
     'demo': [
         'demo/demo.xml',

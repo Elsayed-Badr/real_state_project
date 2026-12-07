@@ -22,6 +22,16 @@
         <field name="model">real_estate.lease</field>
         <field name="arch" type="xml">
             <form string="Lease">
+            <header>
+                <field name="state" widget="statusbar" />
+                <button name="mark_as_draft" string="Draft" type="object" invisible="state == 'draft'"/>
+                <button name="mark_as_active" string="Active" type="object"
+                 class="oe_highlight" invisible="state == 'active'"/>
+                <button name="mark_as_risk" string="Risk" type="object" invisible="state == 'at_risk'"/>
+                <button name="mark_as_expired" string="Expired" type="object" invisible="state == 'expired'"/>  
+                <button name="mark_as_cancelled" string="Cancelled" type="object" invisible="state == 'cancelled'"/> 
+                <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>               
+            </header>
                 <sheet>
                     <div class="oe_title">
                         <h1>
@@ -46,6 +56,12 @@
                             <field name="deposit_paid"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Notes">
+
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -123,7 +139,7 @@
         <field name="name">Leases</field>
         <field name="res_model">real_estate.lease</field>
         <field name="view_mode">tree,kanban,form</field>
-        <field name="context">{'search_default_ending_soon': 1}</field>
+        <field name="context">{}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create your first lease

@@ -11,6 +11,7 @@ class ContactEdit(models.Model):
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=True) 
+    is_tenant = fields.Boolean()    
     phone = fields.Char(required=True)
 
     def toggle_active(self):
