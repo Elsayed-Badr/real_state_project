@@ -27,7 +27,7 @@
                 <button name="mark_as_draft" string="Draft" type="object" invisible="state == 'draft'"/>
                 <button name="mark_as_active" string="Active" type="object"
                  class="oe_highlight" invisible="state == 'active'"/>
-                <button name="mark_as_risk" string="Risk" type="object" invisible="state == 'at_risk'"/>
+                <button name="mark_as_risk" string="Risk" type="object" invisible="state == 'at_risk'" groups="real_estate.group_property_manager" />
                 <button name="mark_as_expired" string="Expired" type="object" invisible="state == 'expired'"/>  
                 <button name="mark_as_cancelled" string="Cancelled" type="object" invisible="state == 'cancelled'"/> 
                 <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>               

@@ -1,6 +1,6 @@
 from odoo import models, fields, api
 from datetime import date
-from odoo.exceptions import ValidationError, UserError
+from odoo.exceptions import ValidationError, UserError, AccessError
 
 class Tenant(models.Model):
     _name = 'real_estate.tenant'
@@ -29,6 +29,8 @@ class Tenant(models.Model):
 
 
     def get_tenant_name(self):
+        if not self.env.user.has_group('real_estate.group_tenant_manager'):
+            raise AccessError("Only Tenant Managers can mark properties as available.")
         for record in self:
             if record.active:
                 record.write({'notes': "Is Active"})
@@ -66,7 +68,7 @@ class Tenant(models.Model):
 
         for record in self:
             if record.property_type == 'villa':
-                raise UserError("You cannot copy a Villa property!")
+                raise ValidationError("You cannot copy a Villa property!")
 
             default['notes'] = 'not villa'
 
