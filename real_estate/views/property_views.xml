@@ -5,8 +5,9 @@
         <field name="name">real_estate.property.tree</field>
         <field name="model">real_estate.property</field>
         <field name="arch" type="xml">
-            <tree string="Properties">
+            <tree string="Properties" decoration-info="property_type == 'apartment'" decoration-danger="property_type == 'villa'">
                 <field name="name"/>
+                <field name="property_type"/>
                 <field name="description"/>
                 <field name="price"/>
                 <field name="bedrooms"/>
@@ -59,6 +60,13 @@
                         </page>
                     </notebook>
                 </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+                
             </form>
         </field>
     </record>

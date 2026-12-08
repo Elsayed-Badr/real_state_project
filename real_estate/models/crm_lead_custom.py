@@ -1,5 +1,5 @@
-# from odoo.exceptions import ValidationError
-# from odoo.exceptions import UserError#
+from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError#
 from odoo import models, fields
 class CrmLead(models.Model):
     _inherit = 'crm.lead'
@@ -9,12 +9,33 @@ class CrmLead(models.Model):
         ('house', 'House'),
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
-    ], string='Property Type', required=True)
+    ], string='Property Type')
     phone = fields.Char(required=True)
-
+    tenant_created = fields.Boolean(string='Tenant Created')
+    
     def toggle_active(self):
         res = super(CrmLead, self).toggle_active()
         for rec in self:
             rec.write({'description': 'restored'})
             print("Name HH", self.name)
         return res  
+
+    def creat_tenant(self):
+        tenant = self.env['real_estate.tenant'].create({
+            'name': self.name,
+            'property_type': self.property_type,
+            'email': self.email_from,
+            'phone': self.phone,})
+        
+        print("Tenant:", tenant.id)
+        self.write({'tenant_created':True})
+        return tenant
+
+    def write(self, vals):        
+        if vals.get('expected_revenue') > 5000:
+            vals['description'] = f"Expected Revenue: {vals['expected_revenue']}"
+        else:
+            raise UserError("Expected Revenue must be greater than 5000")
+        print("self.expected_revenue:", self.expected_revenue)
+        print("vals.expected_revenue:", vals.get('expected_revenue'))
+        return super(CrmLead, self).write(vals)

@@ -1,7 +1,10 @@
 from odoo import models, fields, api
+# from odoo.exceptions import UserError
+
 
 class Lease(models.Model):
     _name = 'real_estate.lease'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Property Lease Agreement'
 
     name = fields.Char(string='Lease Reference', required=True, copy=False , default='New')
@@ -10,14 +13,16 @@ class Lease(models.Model):
         string='Property',
         required=True,
         ondelete='cascade',  # If property deleted, delete lease too
-        index=True
+        index=True,
+        tracking=True
     )
     tenant_id = fields.Many2one(
         'real_estate.tenant',
         string='Tenant',
         required=True,
         ondelete='cascade',
-        index=True
+        index=True,
+        tracking=True
     )
 
     state = fields.Selection([
@@ -27,8 +32,10 @@ class Lease(models.Model):
         ('expired', 'Expired'),
         ('cancelled', 'Cancelled'),
     ], string='Status', default='draft', required=True)
-    
-    start_date = fields.Date(string='Start Date', required=True)
+
+
+   
+    start_date = fields.Date(string='Start Date', readonly=True)
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
@@ -39,6 +46,21 @@ class Lease(models.Model):
         for vals in vals_list:
          if vals.get('name', 'New') == 'New':
             vals['name'] = self.env['ir.sequence'].next_by_code('real_estate.lease') or 'New'
+        vals['start_date'] = fields.Date.today()
+
+        property_record = self.env['real_estate.property'].browse(vals.get('property_id'))
+        vals['monthly_rent'] = property_record.price
+        vals['deposit_paid'] = property_record.price * 0.1
+
+        vals['notes'] = (
+            f"The tenant name: {self.env['real_estate.tenant'].browse(vals.get('tenant_id')).name} And "
+            f"The property name: {self.env['real_estate.property'].browse(vals.get('property_id')).name} And "
+            f"The monthly rent: {self.env['real_estate.property'].browse(vals.get('property_id')).price}"
+        )
+        # if vals.get("monthly_rent",0) <= 0 :
+        #     raise UserWarning("Monthly Rent must be Greater than Zero")
+        # vals['deposit_paid'] = vals['monthly_rent'] * 0.1
+
         return super().create(vals_list)
 
     
@@ -70,3 +92,21 @@ class Lease(models.Model):
     def get_tenant_name(self):
         for record in self:
             record.write({'notes': record.tenant_id.name})
+
+    #################################################
+
+    def unlink(self):
+        for record in self:
+            if record.state == 'active':
+             raise UserWarning("You cannot delete an active lease!")
+
+        return super().unlink()
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.update({
+            'state': 'draft',
+            'start_date': False,
+        })
+
+        return super().copy(default)

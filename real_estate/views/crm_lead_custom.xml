@@ -1,5 +1,4 @@
 <odoo>
-
     <record id="crm_lead_view_form_inherit" model="ir.ui.view">
         <field name="name">crm.lead.form.inherit</field>
         <field name="model">crm.lead</field>
@@ -12,6 +11,11 @@
                 <attribute name="string">sales man</attribute>
                 <attribute name="required">True</attribute>
             </xpath>   
+            <xpath expr="//header" position="inside">
+                <field name="tenant_created" invisible="1"/>
+                <button name="creat_tenant" string="Create Tenant" type="object"
+                  class="oe_highlight" invisible="tenant_created"/>
+            </xpath>
 
             <!-- </xpath>     
                 <xpath expr="//field[@name='partner_id']" position="attributes">
