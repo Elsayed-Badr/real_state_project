@@ -13,7 +13,7 @@ class Property(models.Model):
     bedrooms = fields.Integer(string='Bedrooms', required=True)
     available = fields.Boolean(string='Available', default=True, index=True) 
     square_feet = fields.Float(string="Square Feet")
-    agent_id = fields.Many2one("res.users", string="Agent")
+    agent_id = fields.Many2one("res.users", string="Agent", default=lambda self: self.env.user)
 
     property_type = fields.Selection([
         ('apartment', 'Apartment'),

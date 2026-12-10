@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-# from odoo.exceptions import UserError
+from odoo.exceptions import UserError
 
 
 class Lease(models.Model):
@@ -40,24 +40,34 @@ class Lease(models.Model):
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
     notes = fields.Text(string='Notes')
+    created_by = fields.Many2one(
+        'res.users',
+        string='Created By',
+        default=lambda self: self.env.user,
+        readonly=True,
+        copy=False
+    )
 
-    @api.model
-    def create(self, vals):
-        """Override create to generate lease reference"""
-        today = fields.Date.today()
-        monthly = self.env['real_estate.property'].browse(vals.get('property_id')).price
-        if self.env.user.has_group('real_estate.group_tenant_manager'):
-         deposit = monthly * 0.2
-        elif self.env.user.has_group('real_estate.group_tenant'):
-         deposit = monthly * 0.1
-        property_name = self.env['real_estate.property'].browse(vals.get('property_id')).name
-        tenant_name = self.env['real_estate.tenant'].browse(vals.get('tenant_id')).name
-        vals['name'] = self.env['ir.sequence'].next_by_code('real_estate.lease')
-        vals['monthly_rent'] = monthly
-        vals['start_date'] = today
-        vals['deposit_paid'] = deposit
-        vals['notes'] = f"{property_name} | {tenant_name}"
-        return super(Lease, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        user = self.env.user
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code('real_estate.lease') or 'New'
+
+            property_record = self.env['real_estate.property'].browse(vals.get('property_id'))
+            tenant_record = self.env['real_estate.tenant'].browse(vals.get('tenant_id'))
+
+            vals['start_date'] = fields.Date.today()
+            vals['monthly_rent'] = property_record.price
+
+            if user.has_group('real_estate.group_lease_manager'):
+                vals['deposit_paid'] = property_record.price * 0.2
+            elif user.has_group('real_estate.group_lease'):
+                vals['deposit_paid'] = property_record.price * 0.1
+
+            vals['notes'] = f"{property_record.name} | {tenant_record.name}"
+        return super().create(vals_list)
         
         # if vals.get("monthly_rent",0) <= 0 :
         #     raise UserWarning("Monthly Rent must be Greater than Zero")

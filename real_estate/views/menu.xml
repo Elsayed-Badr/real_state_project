@@ -23,5 +23,6 @@
               name="Lease"
               parent="menu_real_estate_root"
               action="action_lease"
+              groups="group_lease"
               sequence="10"/>
 </odoo>
