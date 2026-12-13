@@ -1,0 +1,18 @@
+<odoo>
+    <!-- Payment Method -->
+    <record id="payment_method_view_tree" model="ir.ui.view">
+        <field name="name">lease.payment.method.tree</field>
+        <field name="model">lease.payment.method</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="payment_method_action" model="ir.actions.act_window">
+        <field name="name">Payment Methods</field>
+        <field name="res_model">lease.payment.method</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>

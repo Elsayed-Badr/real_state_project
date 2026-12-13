@@ -33,20 +33,47 @@ class Lease(models.Model):
         ('cancelled', 'Cancelled'),
     ], string='Status', default='draft', required=True)
 
-
+    
    
     start_date = fields.Date(string='Start Date', readonly=True)
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
+    amount_paid = fields.Float(string='Amount Paid', tracking=True)
     notes = fields.Text(string='Notes')
-    created_by = fields.Many2one(
-        'res.users',
-        string='Created By',
-        default=lambda self: self.env.user,
-        readonly=True,
-        copy=False
-    )
+    created_by = fields.Many2one('res.users',
+        string='Created By',default=lambda self: self.env.user,
+        readonly=True,copy=False,)
+    duration_months = fields.Integer(string='Duration (Months)',compute='_compute_duration',store='True')
+    currently_active = fields.Boolean(string='Currently Active', compute='_currently_active',store='False')
+
+
+    @api.depends('start_date', 'end_date')
+    def _compute_duration(self):
+        """Calculate lease duration in months"""
+        for record in self:
+            if record.start_date and record.end_date:
+                duration = record.end_date - record.start_date
+                record.duration_months = int(duration.days / 30)
+            else:
+                record.duration_months = 0
+
+    @api.depends('start_date', 'end_date','state')
+    def _currently_active(self):
+        """Calculate lease duration in months"""
+        today = fields.Date.today()
+        for record in self:
+            if record.state == 'active' and record.start_date and record.end_date:
+                record.currently_active = record.start_date <= record.end_date and self.start_date <= today
+            else:
+                record.currently_active = 0
+
+    @api.onchange('monthly_rent')
+    def _onchange_monthly_rent(self):
+        """Set deposit as one month rent."""
+        if self.monthly_rent and not self.deposit_paid:
+            self.deposit_paid = self.monthly_rent     
+
 
     @api.model_create_multi
     def create(self, vals_list):

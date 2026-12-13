@@ -33,6 +33,11 @@ Long description of module's purpose
         'views/lease.xml',
         'data/lease_sequence.xml',
         'views/contact_add_feild.xml',
+        'views/payment_method.xml',
+        'views/lease_payment.xml',
+        'data/lease_sequence.xml',
+        'data/payment_method_data.xml',
+        'views/maintenance_request.xml',
         'views/menu.xml',
     ],
 

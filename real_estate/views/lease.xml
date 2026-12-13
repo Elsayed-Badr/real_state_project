@@ -43,10 +43,14 @@
                         <group string="Parties">
                             <field name="property_id"/>
                             <field name="tenant_id"/>
+                            <field name="deposit_paid"/>
+                            <field name="amount_paid"/>
                         </group>
                         <group string="Duration">
                             <field name="start_date" readonly="True"/>
                             <field name="end_date"/>
+                            <field name="duration_months"/>
+                            <field name="currently_active"/>
                         </group>
                     </group>
                     <group string="Payments">

@@ -1,0 +1,14 @@
+<odoo noupdate="1">
+    <record id="payment_method_cash" model="lease.payment.method">
+        <field name="name">Cash</field>
+    </record>
+    <record id="payment_method_visa" model="lease.payment.method">
+        <field name="name">Visa</field>
+    </record>
+    <record id="payment_method_bank" model="lease.payment.method">
+        <field name="name">Bank Transfer</field>
+    </record>
+    <record id="payment_method_cheque" model="lease.payment.method">
+        <field name="name">Cheque</field>
+    </record>
+</odoo>

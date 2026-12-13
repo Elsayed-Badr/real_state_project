@@ -7,3 +7,6 @@ access_lease_manager,real_estate.lease.manager,model_real_estate_lease,group_lea
 access_lease_user,real_estate.lease.user,model_real_estate_lease,group_lease,1,1,1,0
 access_tenant_lease_read,real_estate.tenant.lease_read,model_real_estate_tenant,group_lease,1,0,0,0
 access_property_lease_read,real_estate.property.lease_read,model_real_estate_property,group_lease,1,0,0,0
+access_lease_payment_method_user,lease.payment.method.user,model_lease_payment_method,base.group_user,1,1,1,1
+access_lease_payment_user,lease.payment.user,model_lease_payment,base.group_user,1,1,1,1
+access_maintenance_request_user,real_estate.maintenance.request.user,model_real_estate_maintenance_request,base.group_user,1,1,1,1

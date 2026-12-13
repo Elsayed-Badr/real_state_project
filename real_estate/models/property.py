@@ -14,13 +14,36 @@ class Property(models.Model):
     available = fields.Boolean(string='Available', default=True, index=True) 
     square_feet = fields.Float(string="Square Feet")
     agent_id = fields.Many2one("res.users", string="Agent", default=lambda self: self.env.user)
-
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
         ('house', 'House'),
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=False)
+    
+##############################################################################################################
+    @api.onchange('monthly_rent')
+    def _onchange_monthly_rent(self):
+        """Set deposit as one month rent."""
+        if self.monthly_rent and not self.deposit_paid:
+            self.deposit_paid = self.monthly_rent
+
+    lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')    
+    
+    monthly_revenue = fields.Float(
+        string="Monthly Revenue",
+        compute='_compute_monthly_revenue'
+    )
+
+    @api.depends('lease_ids.state', 'lease_ids.monthly_rent')
+    def _compute_monthly_revenue(self):
+        for record in self:
+            # This filters and sums - reads related records
+            active_leases = record.lease_ids.filtered(
+                lambda l: l.state != 'expired' and l.state != 'cancelled'
+            )
+            record.monthly_revenue = sum(active_leases.mapped('monthly_rent'))
+#############################################################################################
 
     def mark_as_available(self):
         """Mark property as available"""

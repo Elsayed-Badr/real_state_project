@@ -10,11 +10,12 @@
                 <field name="property_type"/>
                 <field name="description"/>
                 <field name="price"/>
+                <field name="monthly_revenue"/>
                 <field name="bedrooms"/>
                 <field name="available"/>
                 <field name="square_feet"/>
                 <field name="agent_id"/>
-                
+                                
             </tree>
         </field>
     </record>
@@ -58,8 +59,21 @@
                         <page string="Description">
 
                             <field name="description"/>
+                            
+                        </page> 
+                        <page string="Leads Ids">
+                            <field name="lease_ids" readonly="true">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="name"/>
+                                    <field name="tenant_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </tree>
+                            </field>
                         </page>
                     </notebook>
+
+
                 </sheet>
 
                 <div class="oe_chatter">

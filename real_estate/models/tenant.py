@@ -26,7 +26,7 @@ class Tenant(models.Model):
     age = fields.Integer(string = 'Age', readonly=True, tracking=True)
     notes = fields.Text(string='Notes', tracking=True)
     active = fields.Boolean(string='Active', default=True, tracking=True)
-
+    
 
     def get_tenant_name(self):
         if not self.env.user.has_group('real_estate.group_tenant_manager'):
@@ -37,6 +37,30 @@ class Tenant(models.Model):
             else:
                 record.write({'notes': record.name})
 
+############################################################################
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')    
+    
+    paid_amount = fields.Float(
+        string="Paid Amount",
+        compute='_compute_paid_amount'
+    )
+
+
+    @api.depends('lease_ids.state', 'lease_ids.monthly_rent')
+    def _compute_paid_amount(self):
+        for record in self:
+            active_leases = record.lease_ids.filtered(lambda l: l.state == 'active')
+            record.paid_amount = sum(active_leases.mapped('monthly_rent'))
+
+    @api.onchange('property_type')
+    def _onchange_property_type(self):
+        for record in self:
+            if record.property_type:
+                record.notes = 'property type is "%s"' % record.property_type
+            else:
+                record.notes = False
+
+##########################################################################3
     @api.model_create_multi
     def create(self, vals_list):
 
