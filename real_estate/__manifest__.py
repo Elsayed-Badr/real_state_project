@@ -10,7 +10,11 @@ Long description of module's purpose
 
     'author': "Elsayed Badr",
     'website': "https://www.yourcompany.com",
-
+    'assets': {
+        'web.assets_frontend': [
+            'real_estate/static/src/css/portal.css',
+        ],
+    },
     # Categories can be used to filter modules in modules listing
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
@@ -30,6 +34,7 @@ Long description of module's purpose
         'wizard/payment_wizard.xml',
         'views/tenant_templates.xml',
         'views/property_templates.xml',
+        'views/portal_payment.xml',
         'views/portal_templates.xml',
         'views/views.xml',
         'views/templates.xml',

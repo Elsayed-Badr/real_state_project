@@ -1,0 +1,5 @@
+#portal_service_category img[src^="/real_estate/static/"] {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}

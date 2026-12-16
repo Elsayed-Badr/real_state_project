@@ -88,7 +88,7 @@
         <div id="portal_service_category" position="inside">
             <t>
                 <t t-call="portal.portal_docs_entry">
-                    <t t-set="icon" t-value="'fa faile-home'"/>
+                    <t t-set="icon" t-value="'/real_estate/static/src/img/lease.png'"/>
                     <t t-set="title">My Leases</t>
                     <t t-set="text">View your current leases and related property details.</t>
                     <t t-set="url" t-value="'/my/leases'"/>
