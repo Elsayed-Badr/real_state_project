@@ -1,0 +1,54 @@
+<odoo>
+
+    <!-- Payment Wizard Form -->
+    <record id="view_payment_wizard_form" model="ir.ui.view">
+        <field name="name">payment.wizard.form</field>
+        <field name="model">payment.wizard</field>
+        <field name="arch" type="xml">
+
+            <form string="Register Payment">
+
+                <group>
+                    <group>
+                        <field name="lease_id"/>
+                        <field name="property_id"/>
+                    </group>
+
+                    <group>
+                        <field name="amount"/>
+                        <field name="payment_method_id"/>
+                    </group>
+                </group>
+
+                <group string="Payment Information">
+                    <field name="due_date"/>
+                    <field name="payment_date"/>
+                </group>
+
+                <footer>
+                    <button name="action_submit_payment"
+                            string="Submit Payment"
+                            type="object"
+                            class="oe_highlight"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+
+            </form>
+
+        </field>
+    </record>
+
+
+    <!-- Payment Wizard Action -->
+    <record id="action_payment_wizard" model="ir.actions.act_window">
+        <field name="name">Register Payment</field>
+        <field name="res_model">payment.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_payment_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -46,6 +46,16 @@ class Lease(models.Model):
         readonly=True,copy=False,)
     duration_months = fields.Integer(string='Duration (Months)',compute='_compute_duration',store='True')
     currently_active = fields.Boolean(string='Currently Active', compute='_currently_active',store='False')
+    total_payment = fields.Float(string='Total Payment',compute='_total_payment',store=False)
+    payment_ids = fields.One2many ('lease.payment','lease_id', string='Payemts')
+
+    @api.depends('payment_ids.amount', 'payment_ids')
+    def _total_payment(self):
+        """Calculate lease duration in months"""
+        for record in self:
+           record.total_payment = sum (record.payment_ids.mapped('amount'))
+
+
 
 
     @api.depends('start_date', 'end_date')
@@ -149,3 +159,22 @@ class Lease(models.Model):
         })
 
         return super().copy(default)
+    
+    def action_register_payment(self):
+        self.ensure_one()
+
+        if self.state != 'active':
+            raise UserError(
+                'You can only register payment for active leases.'
+            )
+
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'real_estate.action_payment_wizard'
+        )
+
+        action['context'] = {
+            'default_lease_id': self.id,
+        }
+
+        return action
+

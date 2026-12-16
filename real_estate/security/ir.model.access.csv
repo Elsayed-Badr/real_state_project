@@ -10,3 +10,5 @@ access_property_lease_read,real_estate.property.lease_read,model_real_estate_pro
 access_lease_payment_method_user,lease.payment.method.user,model_lease_payment_method,base.group_user,1,1,1,1
 access_lease_payment_user,lease.payment.user,model_lease_payment,base.group_user,1,1,1,1
 access_maintenance_request_user,real_estate.maintenance.request.user,model_real_estate_maintenance_request,base.group_user,1,1,1,1
+access_maintenance_request_wizard_user,maintenance.request.wizard.user,model_maintenance_request_wizard,,1,1,1,1
+access_payment_wizard_user,payment.wizard.user,model_payment_wizard,,1,1,1,1

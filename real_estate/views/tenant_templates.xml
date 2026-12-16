@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tenant Listing Page -->
+    <template id="tenant_listing_page" name="Tenant Listings">
+        <t t-call="website.layout">
+            <t t-set="head_title">Tenants</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="text-center mb-4">Tenants</h1>
+
+                    <div class="row">
+                        <div t-if="not tenants" class="col-12 text-center">
+                            <p class="text-muted">No tenants found.</p>
+                        </div>
+
+                        <t t-foreach="tenants" t-as="tenant">
+                            <div class="col-md-4 mb-4">
+                                <div class="card h-100">
+
+                                    <img t-if="tenant.image"
+                                         t-att-src="image_data_uri(tenant.image)"
+                                         class="card-img-top"
+                                         style="height: 200px; object-fit: cover;"
+                                         alt="Tenant Image"/>
+                                    <div t-else=""
+                                         class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                                         style="height: 200px;">
+                                        <span class="text-muted">No Image</span>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <h5 class="card-title" t-out="tenant.name"/>
+                                        <p class="card-text">
+                                            <strong>Property Type:</strong>
+                                            <span t-field="tenant.property_type"/>
+                                            <br/>
+                                            <strong>City:</strong>
+                                            <t t-out="tenant.city or '-'"/>
+                                            <br/>
+                                            <strong>Leases:</strong>
+                                            <t t-out="tenant.lease_count"/>
+                                        </p>
+                                    </div>
+
+                                    <div class="card-footer">
+                                        <a t-attf-href="/tenant/#{tenant.id}" class="btn btn-primary w-100">
+                                            View Details
+                                        </a>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- Tenant Detail Page -->
+    <template id="tenant_detail_page" name="Tenant Details">
+        <t t-call="website.layout">
+            <t t-set="head_title" t-value="tenant.name"/>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+
+                    <a href="/tenants" class="btn btn-link mb-3">
+                        <i class="fa fa-arrow-left"/> Back to Tenants
+                    </a>
+
+                    <div class="row">
+
+                        <!-- Left Column -->
+                        <div class="col-lg-8">
+
+                            <img t-if="tenant.image"
+                                 t-att-src="image_data_uri(tenant.image)"
+                                 class="img-fluid mb-4 rounded"
+                                 alt="Tenant"/>
+
+                            <h1 t-out="tenant.name"/>
+
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h4>Tenant Details</h4>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p>
+                                                <strong>Property Type:</strong>
+                                                <span t-field="tenant.property_type"/>
+                                            </p>
+                                            <p>
+                                                <strong>City:</strong>
+                                                <t t-out="tenant.city or '-'"/>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p>
+                                                <strong>Date of Birth:</strong>
+                                                <t t-if="tenant.date_of_birth"
+                                                   t-out="tenant.date_of_birth" t-options='{"widget": "date"}'/>
+                                                <t t-else="">-</t>
+                                            </p>
+                                            <p>
+                                                <strong>Age:</strong>
+                                                <t t-out="tenant.age or '-'"/>
+                                            </p>
+                                            <p>
+                                                <strong>Joined:</strong>
+                                                <t t-out="tenant.date_joined" t-options='{"widget": "date"}'/>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div t-if="tenant.notes" class="card mb-4">
+                                <div class="card-body">
+                                    <h4>Notes</h4>
+                                    <p style="white-space: pre-line;" t-out="tenant.notes"/>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-lg-4">
+                            <div class="card sticky-top" style="top: 20px;">
+                                <div class="card-body">
+
+                                    <h5 class="mb-3">Summary</h5>
+                                    <p>
+                                        <strong>Leases:</strong>
+                                        <t t-out="tenant.lease_count"/>
+                                    </p>
+                                    <p>
+                                        <strong>Paid Amount:</strong>
+                                        <t t-out="tenant.paid_amount" t-options='{"widget": "float", "precision": 2}'/>
+                                    </p>
+
+                                    <hr/>
+
+                                    <h5 class="mb-3">Contact</h5>
+                                    <p>
+                                        <strong>Email:</strong>
+                                        <a t-if="tenant.email" t-attf-href="mailto:#{tenant.email}" t-out="tenant.email"/>
+                                    </p>
+                                    <p>
+                                        <strong>Phone:</strong>
+                                        <t t-out="tenant.phone or '-'"/>
+                                    </p>
+                                    <p>
+                                        <strong>Mobile:</strong>
+                                        <t t-out="tenant.mobile or '-'"/>
+                                    </p>
+
+                                    <a href="/tenants" class="btn btn-primary w-100">Back to Tenants</a>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

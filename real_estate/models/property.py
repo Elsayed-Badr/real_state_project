@@ -20,7 +20,13 @@ class Property(models.Model):
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=False)
-    
+    bathrooms = fields.Integer(string="Bathroom")
+    created_date = fields.Date(string='Created Date', default=fields.Date.today, readonly=True)
+    available_from = fields.Date(string='Available From')
+    deposit_required = fields.Float(string='Security Deposit')
+
+    image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
+
 ##############################################################################################################
     @api.onchange('monthly_rent')
     def _onchange_monthly_rent(self):
@@ -44,6 +50,50 @@ class Property(models.Model):
             )
             record.monthly_revenue = sum(active_leases.mapped('monthly_rent'))
 #############################################################################################
+###############################SMART BOUTOUN TASK###############################################
+    lease_count = fields.Integer(string='Leases', compute='_compute_lease_count')   
+
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+        for record in self:
+            record.lease_count = len(record.lease_ids)
+    
+    def action_view_leases(self):
+        self.ensure_one()
+        leases = self.lease_ids
+        action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_lease')
+        if len(leases) >1:
+            action['domain'] = [('id','in',leases.ids)]
+        elif len(leases) == 1:
+            form_view = [(self.env.ref('real_estate.view_lease_form').id, 'form')]
+            if 'views' in action:
+                action['views'] = form_view + [(state,view) for state,view in action['views']if view != 'form']
+            else:
+                action['views'] = form_view
+            action['res_id'] = leases.id
+        else:
+            action = {'type': 'ir.actions.act_window_close'}
+        return action
+################################TASK BUTON Diffrent way####################################
+# def action_view_leases(self):
+#     self.ensure_one()
+#     leases = self.lease_ids
+#     action = {
+#         'type': 'ir.actions.act_window',
+#         'name': 'Leases',
+#         'res_model': 'real_estate.lease',
+#         'view_mode': 'tree,kanban,form',
+#         'domain': [('id', 'in', leases.ids)],
+#         'context': {'default_property_id': self.id},
+#     }
+#     if len(leases) == 1:
+#         action['view_mode'] = 'form'
+#         action['res_id'] = leases.id
+#     return action
+
+
+###################################################################################################
+
 
     def mark_as_available(self):
         """Mark property as available"""

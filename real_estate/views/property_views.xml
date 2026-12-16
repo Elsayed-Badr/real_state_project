@@ -34,24 +34,49 @@
                     
 
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                     <button name="action_view_leases"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"
+                        invisible="lease_count == 0">
+                        <field name="lease_count" widget="statinfo" string="Leases"/>
+                        
+                        </button>
+                    </div>    
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="Property Name"/>
                         </h1>
                     </div>
+
                     <group string="Property Details">
                         <group>
                             <field name="property_type" />
                             <field name="bedrooms"/>
                             <field name="available" readonly= "True"/>
-                            <field name="square_feet"/>                            
+                            <field name="square_feet"/>  
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name"/>
+                        </h1>
+                    </div>                   
                             
                         </group>
 
                         <group string="Aditional Info">
                             <field name="agent_id"/>
                             <field name="price"/>
+                          </group>
+
+                        <group string="Other">
+                            <field name="bathrooms"/>
+                            <field name="created_date"/>
+                            <field name="available_from"/>
+                            <field name="deposit_required"/>
                         </group>
+
 
                     </group>
                 
@@ -72,7 +97,6 @@
                             </field>
                         </page>
                     </notebook>
-
 
                 </sheet>
 

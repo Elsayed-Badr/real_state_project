@@ -19,12 +19,18 @@ Long description of module's purpose
     'license': 'LGPL-3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','crm','mail'],
+    'depends': ['base','crm','mail','website','portal'],
 
     # always loaded
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'data/website_menu_data.xml',
+        'wizard/maintenance_wizard_view.xml',
+        'wizard/payment_wizard.xml',
+        'views/tenant_templates.xml',
+        'views/property_templates.xml',
+        'views/portal_templates.xml',
         'views/views.xml',
         'views/templates.xml',
         'views/property_views.xml',
@@ -32,12 +38,13 @@ Long description of module's purpose
         'views/crm_lead_custom.xml',
         'views/lease.xml',
         'data/lease_sequence.xml',
+        'data/payment_sequence.xml',
         'views/contact_add_feild.xml',
+        'views/maintenance_request.xml',
         'views/payment_method.xml',
         'views/lease_payment.xml',
-        'data/lease_sequence.xml',
+        # 'data/lease_sequence.xml',
         'data/payment_method_data.xml',
-        'views/maintenance_request.xml',
         'views/menu.xml',
     ],
 

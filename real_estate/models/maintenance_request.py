@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError, UserError, AccessError
 
 
 class MaintenanceRequest(models.Model):
@@ -8,7 +9,7 @@ class MaintenanceRequest(models.Model):
     
     name = fields.Char()
     property_id = fields.Many2one(related='lease_id.property_id', store=True)
-    lease_id = fields.Many2one('real_estate.lease')
+    lease_id = fields.Many2one('real_estate.lease',domain="[('state', '=', 'active')]",)
     tenant_id = fields.Many2one(related='lease_id.tenant_id', store=True)
     total_cost = fields.Float(compute='_compute_total_cost',string='Total Cost', store=True)
     
@@ -48,3 +49,28 @@ class MaintenanceRequest(models.Model):
     def _compute_total_cost(self):
         for rec in self:
             rec.total_cost = rec.actual_cost * 1.3
+
+    # @api.onchange('scheduled_date')
+    # def _onchange_scheduled_date(self):
+    #     if self.scheduled_date and self.scheduled_date <= fields.Date.context_today(self):
+    #         self.scheduled_date = False
+    #         return ValidationError
+
+    def _check_scheduled_date_vals(self, vals):
+        scheduled = vals.get('scheduled_date')
+        if scheduled:
+            if fields.Date.to_date(scheduled) <= fields.Date.context_today(self):
+                raise ValidationError("Scheduled date must be after today.")
+
+    def write(self, vals):
+        self._check_scheduled_date_vals(vals)
+        return super().write(vals)
+
+
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._check_scheduled_date_vals(vals)
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code(
+                    'real_estate.maintenance.request') or 'New'
+        return super().create(vals_list)

@@ -17,32 +17,43 @@
               name="Tenants"
               parent="menu_real_estate_root"
               action="action_tenant"
-              sequence="10"/>
+              sequence="20"/>
     <!--Lease Menu -->
     <menuitem id="menu_lease"
               name="Lease"
               parent="menu_real_estate_root"
               action="action_lease"
               groups="group_lease"
-              sequence="10"/>
+              sequence="30"/>
 
-<menuitem id="lease_payment_menu"
-          name="Payments"
-          parent="menu_real_estate_root"
-          action="lease_payment_action"
-          sequence="40"/>
-
-<menuitem id="payment_method_menu"
-          name="Payment Methods"
-          parent="menu_real_estate_root"
-          action="payment_method_action"
-          sequence="50"/>
+    <!-- Maintenance Menu -->
 
 <menuitem id="maintenance_request_menu"
           name="Maintenance"
           parent="menu_real_estate_root"
           action="maintenance_request_action"
-          sequence="60"/>
+          sequence="40"/>
+
+    <!-- Payments (parent, no action) - last in the bar -->
+
+<menuitem id="payments_root_menu"
+            name="Payments"
+            parent="menu_real_estate_root"
+            sequence="50"/>
+
+
+<menuitem id="lease_payment_menu"
+          name="Payments"
+          parent="payments_root_menu"
+          action="lease_payment_action"
+          sequence="10"/>
+
+<menuitem id="payment_method_menu"
+          name="Payment Methods"
+          parent="payments_root_menu"
+          action="payment_method_action"
+          sequence="20"/>
+
 
 
 </odoo>

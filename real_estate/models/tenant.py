@@ -17,7 +17,7 @@ class Tenant(models.Model):
     
     # === CORE FIELDS ===
     name = fields.Char(string='Tenant Name', required=True, index=True, tracking=True)
-    email = fields.Char(string='Email', required=True, index=True, tracking=True)
+    email = fields.Char(string='Email',index=True,required=False, tracking=False)
     phone = fields.Char(string='Phone Number', tracking=True)
     mobile = fields.Char(string='Mobile Number', tracking=True) 
     city = fields.Char(string='City', tracking=True)
@@ -26,6 +26,8 @@ class Tenant(models.Model):
     age = fields.Integer(string = 'Age', readonly=True, tracking=True)
     notes = fields.Text(string='Notes', tracking=True)
     active = fields.Boolean(string='Active', default=True, tracking=True)
+    image = fields.Image(string="Tenant Image")
+
     
 
     def get_tenant_name(self):
@@ -38,7 +40,8 @@ class Tenant(models.Model):
                 record.write({'notes': record.name})
 
 ############################################################################
-    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')    
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')
+    user_id = fields.Many2one('res.users', string='Related User', index=True)    
     
     paid_amount = fields.Float(
         string="Paid Amount",
@@ -60,13 +63,59 @@ class Tenant(models.Model):
             else:
                 record.notes = False
 
-##########################################################################3
+##############################SMART BOUTTON TASK############################################
+    lease_count = fields.Integer(string='Leases', compute='_compute_lease_count')   
+
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+        for record in self:
+            record.lease_count = len(record.lease_ids)
+    
+    def action_view_leases(self):
+        self.ensure_one()
+        leases = self.lease_ids
+        action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_lease')
+        if len(leases) >1:
+            action['domain'] = [('id','in',leases.ids)]
+        elif len(leases) == 1:
+            form_view = [(self.env.ref('real_estate.view_lease_form').id, 'form')]
+            if 'views' in action:
+                action['views'] = form_view + [(state,view) for state,view in action['views']if view != 'form']
+            else:
+                action['views'] = form_view
+            action['res_id'] = leases.id
+        else:
+            action = {'type': 'ir.actions.act_window_close'}
+        return action
+
+
+##############################SMART BOUTTON TASK diffrent way############################################
+# def action_view_leases(self):
+#     self.ensure_one()
+#     leases = self.lease_ids
+#     action = {
+#         'type': 'ir.actions.act_window',
+#         'name': 'Leases',
+#         'res_model': 'real_estate.lease',
+#         'view_mode': 'tree,kanban,form',
+#         'domain': [('id', 'in', leases.ids)],
+#         'context': {'default_tenant_id': self.id},
+#     }
+#     if len(leases) == 1:
+#         action['view_mode'] = 'form'
+#         action['res_id'] = leases.id
+#     return action
+
+
+
+
+######################################################################################################33
     @api.model_create_multi
     def create(self, vals_list):
 
-        for vals in vals_list:
-            if not vals.get('email'):
-                raise ValidationError("Email cannot be empty!")
+        # for vals in vals_list:
+        #     if not vals.get('email'):
+        #         raise ValidationError("Email cannot be empty!")
 
         records = super().create(vals_list)
 
