@@ -159,7 +159,9 @@ class RealEstatePortal(CustomerPortal):
         ], limit=1)
         lease_count = 0
         payments_count = 0
-
+        maintenance_count = request.env['real_estate.maintenance.request'].sudo().search_count([
+        ('assigned_to', '=', request.env.user.id)
+])
         if tenant:
             lease_count = request.env['real_estate.lease'].sudo().search_count([
                 ('tenant_id', '=', tenant.id)
@@ -171,6 +173,7 @@ class RealEstatePortal(CustomerPortal):
             'lease_count': lease_count,
             'tenant': tenant,
             'payments_count': payments_count,
+            'maintenance_count': maintenance_count,
         })
         return values
 
@@ -182,6 +185,9 @@ class RealEstatePortal(CustomerPortal):
             values['lease_count'] = layout_values['lease_count']
         if 'payments_count' in counters:
             values['payments_count'] = layout_values['payments_count']
+        if 'maintenance_count' in counters:
+            values['maintenance_count'] = layout_values['maintenance_count']
+
         return values
 
     @http.route(['/my/leases', '/my/leases/page/<int:page>'], type='http', auth='user', website=True)
@@ -219,3 +225,14 @@ class RealEstatePortal(CustomerPortal):
             'payments': payments,
         })
         return request.render('real_estate.portal_my_payment', values)
+
+    @http.route(['/my/maintenance', '/my/maintenance/page/<int:page>'], type='http', auth='user', website=True)
+    def portal_my_maintenance(self, page=1, **kw):
+        values = self._prepare_portal_layout_values()
+        maintenance_requests = request.env['real_estate.maintenance.request'].sudo().search([
+            ('assigned_to', '=', request.env.user.id)
+        ], order='create_date desc')
+        values.update({
+            'maintenance_requests': maintenance_requests,
+        })
+        return request.render('real_estate.portal_my_maintenance', values)

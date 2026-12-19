@@ -66,7 +66,7 @@ class MaintenanceRequest(models.Model):
         self._check_scheduled_date_vals(vals)
         return super().write(vals)
 
-
+    @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             self._check_scheduled_date_vals(vals)

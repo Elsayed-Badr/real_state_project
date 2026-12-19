@@ -35,6 +35,7 @@ Long description of module's purpose
         'views/tenant_templates.xml',
         'views/property_templates.xml',
         'views/portal_payment.xml',
+        'views/portal_maintenance.xml',
         'views/portal_templates.xml',
         'views/views.xml',
         'views/templates.xml',
