@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="email_template_payment_upcoming" model="mail.template">
+        <field name="name">Lease: Upcoming Payment Reminder</field>
+        <field name="model_id" ref="real_estate.model_real_estate_lease"/>
+        <field name="subject">Upcoming Rent Payment for {{ object.property_id.name }}</field>
+        <field name="email_from">{{ (object.property_id.agent_id.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object.tenant_id.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                    Dear <t t-out="object.tenant_id.name"/>,<br/><br/>
+                    This is a friendly reminder that your rent payment for <strong><t t-out="object.property_id.name"/></strong>
+                    is due on <strong><t t-out="object.next_payment_date"/></strong>.<br/><br/>
+                    Amount Due: <strong><t t-out="object.monthly_rent"/></strong><br/><br/>
+                    Please ensure the payment is made by the due date to avoid any late fees.<br/><br/>
+                    Best regards,<br/>
+                    <t t-out="object.property_id.agent_id.name or 'Real Estate Management'"/>
+                </p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
+    <record id="email_template_maintenance_tomorrow" model="mail.template">
+        <field name="name">Maintenance: Tomorrow's Requests</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">Your maintenance requests for tomorrow</field>
+        <field name="email_from">{{ user.email_formatted }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                <p>Dear <t t-out="object.name"/>,</p>
+                <p>Your maintenance requests for tomorrow:</p>
+                <table style="border-collapse: collapse; width: 100%;">
+                    <thead>
+                        <tr style="background-color: #875A7B; color: #ffffff;">
+                            <th style="border: 1px solid #cccccc; padding: 8px; text-align: left;">Tenant</th>
+                            <th style="border: 1px solid #cccccc; padding: 8px; text-align: left;">Date</th>
+                            <th style="border: 1px solid #cccccc; padding: 8px; text-align: left;">Tenant Phone</th>
+                            <th style="border: 1px solid #cccccc; padding: 8px; text-align: left;">Issue Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="ctx.get('maintenance_requests')" t-as="req">
+                            <tr>
+                                <td style="border: 1px solid #cccccc; padding: 8px;"><t t-out="req.lease_id.tenant_id.name"/></td>
+                                <td style="border: 1px solid #cccccc; padding: 8px;"><t t-out="format_date(req.scheduled_date)"/></td>
+                                <td style="border: 1px solid #cccccc; padding: 8px;"><t t-out="req.tenant_phone or '-'"/></td>
+                                <td style="border: 1px solid #cccccc; padding: 8px;"><t t-out="req.issue_type"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <p>Best regards,<br/>Real Estate Management</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
+</odoo>

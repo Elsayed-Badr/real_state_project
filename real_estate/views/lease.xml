@@ -34,7 +34,7 @@
                 <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>   
                 <button name="%(real_estate.action_maintenance_request_wizard)d" string="Maintenance Request" class="oe_highlight" 
                         type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>  
-                
+                <button name="send_reminder_email" string="Send Reminder" type="object"/>
                 <button name="action_register_payment"
                         string="Register Payment"
                         type="object"
@@ -77,6 +77,10 @@
                         <group>
                             <field name="created_by"/>
                         </group>
+                        <group>
+                            <field name="next_payment_date"/>
+                            <field name="last_reminder_sent"/>
+                        </group>            
                     </group>
                     <notebook>
                         <page string="Notes">

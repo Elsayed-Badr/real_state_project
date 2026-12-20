@@ -28,8 +28,38 @@ class Tenant(models.Model):
     active = fields.Boolean(string='Active', default=True, tracking=True)
     image = fields.Image(string="Tenant Image")
 
-    
+############Sql Constraints [Validation]######################################################3
+    _sql_constraints = [
+    ('email_unique', 'UNIQUE(email)', 'Email must be unique! This email is already registered.'),
+]
+####################################################################################################3
 
+
+    @api.depends('date_of_birth')
+    def _compute_age(self):
+        today = date.today()
+        for record in self:
+            dob = record.date_of_birth
+            if dob:
+                record.age = today.year - dob.year - (
+                    (today.month, today.day) < (dob.month, dob.day)
+                )
+            else:
+                record.age = 0
+
+    @api.constrains('date_of_birth')
+    def _check_age(self):
+        for record in self:
+            if record.date_of_birth and record.age < 20:
+                raise ValidationError("Tenant age must be 20 years or older.")
+
+
+    @api.constrains('mobile', 'phone')
+    def _check_mobile(self):
+        for record in self:
+            if record.mobile and record.phone and record.mobile == record.phone:
+                raise ValidationError("Mobile and phone number must be different.")
+            
     def get_tenant_name(self):
         if not self.env.user.has_group('real_estate.group_tenant_manager'):
             raise AccessError("Only Tenant Managers can mark properties as available.")
@@ -89,6 +119,7 @@ class Tenant(models.Model):
         return action
 
 
+
 ##############################SMART BOUTTON TASK diffrent way############################################
 # def action_view_leases(self):
 #     self.ensure_one()
@@ -111,18 +142,18 @@ class Tenant(models.Model):
 
 ######################################################################################################33
     @api.model_create_multi
-    def create(self, vals_list):
+    # def create(self, vals_list):
 
-        # for vals in vals_list:
-        #     if not vals.get('email'):
-        #         raise ValidationError("Email cannot be empty!")
+    #     # for vals in vals_list:
+    #     #     if not vals.get('email'):
+    #     #         raise ValidationError("Email cannot be empty!")
 
-        records = super().create(vals_list)
+    #     records = super().create(vals_list)
 
-        for record in records:
-            if record.date_of_birth:
-                record.age = date.today().year - record.date_of_birth.year
-        return records
+    #     for record in records:
+    #         if record.date_of_birth:
+    #             record.age = date.today().year - record.date_of_birth.year
+    #     return records
 
 
     def write(self, vals):

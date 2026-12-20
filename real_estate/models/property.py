@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError, UserError, AccessError
+from datetime import timedelta
 
 class Property(models.Model):
     _name = 'real_estate.property'
@@ -140,4 +141,35 @@ class Property(models.Model):
         return super().copy(default)
 
 
-    
+    @api.model
+    def _cron_auto_change_price(self):
+        for prop in self.search([]):
+            prop.write({'price': prop.price * 1.1})
+
+
+    @api.constrains('price')
+    def _check_price(self):
+        """Ensure end date is after start date"""
+        for record in self:
+                if record.price <= 0:
+                    raise ValidationError("Price should be more than zero")
+
+    @api.constrains('bedrooms')
+    def _check_bedrooms(self):
+        """Ensure end date is after start date"""
+        for record in self:
+            if record.bedrooms :
+                if record.bedrooms < 5:
+                    raise ValidationError("bedrooms should be more than 5")
+
+
+
+    @api.constrains('available_from')
+    def _check_available_from(self):
+        today = fields.Date.context_today(self)
+        yesterday = today - timedelta(days=1)
+        for rec in self:
+            if rec.available_from in (today, yesterday):
+                raise ValidationError(
+                    "Available From cannot be today or yesterday."
+                )

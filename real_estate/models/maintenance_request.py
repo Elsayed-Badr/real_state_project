@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError, UserError, AccessError
+from datetime import timedelta
 
 
 class MaintenanceRequest(models.Model):
@@ -62,9 +63,9 @@ class MaintenanceRequest(models.Model):
             if fields.Date.to_date(scheduled) <= fields.Date.context_today(self):
                 raise ValidationError("Scheduled date must be after today.")
 
-    def write(self, vals):
-        self._check_scheduled_date_vals(vals)
-        return super().write(vals)
+    # def write(self, vals):
+    #     self._check_scheduled_date_vals(vals)
+    #     return super().write(vals)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -74,3 +75,32 @@ class MaintenanceRequest(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code(
                     'real_estate.maintenance.request') or 'New'
         return super().create(vals_list)
+
+
+
+    @api.model
+    def _cron_auto_complete_task(self):
+        today = fields.Date.today()
+        tomorrow = today + timedelta(days=1)
+        self.search([('state', '!=', 'done'), ('scheduled_date', '<', today)]).write({'state': 'done'})
+        self.search([('state', '!=', 'done'), ('scheduled_date', '=', False)]).write({'scheduled_date': tomorrow})
+
+    @api.model
+    def _cron_send_tomorrow_requests(self):
+        tomorrow = fields.Date.today() + timedelta(days=1)
+        requests = self.search([
+            ('assigned_to', '!=', False),
+            ('scheduled_date', '=', tomorrow),
+            ('state', '!=', 'done'),
+        ])
+        template = self.env.ref(
+            'real_estate.email_template_maintenance_tomorrow', raise_if_not_found=False)
+        if not template:
+            return
+        for user in requests.mapped('assigned_to'):
+            if not user.email:
+                continue
+            user_requests = requests.filtered(lambda r: r.assigned_to == user)
+            template.with_context(maintenance_requests=user_requests).send_mail(user.id)
+            for req in user_requests:
+                req.message_post(body="Email sent to %s" % user.name)

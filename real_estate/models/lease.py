@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError,ValidationError
 
 
 class Lease(models.Model):
@@ -48,6 +48,9 @@ class Lease(models.Model):
     currently_active = fields.Boolean(string='Currently Active', compute='_currently_active',store='False')
     total_payment = fields.Float(string='Total Payment',compute='_total_payment',store=False)
     payment_ids = fields.One2many ('lease.payment','lease_id', string='Payemts')
+    next_payment_date = fields.Date(string='Next Payment Date')
+    last_reminder_sent = fields.Date(string='Last Reminder Sent', readonly=True, copy=False)
+
 
     @api.depends('payment_ids.amount', 'payment_ids')
     def _total_payment(self):
@@ -112,6 +115,14 @@ class Lease(models.Model):
 
         return super().create(vals_list)
 
+
+    @api.constrains('start_date', 'end_date')
+    def _check_dates(self):
+        """Ensure end date is after start date"""
+        for record in self:
+            if record.start_date and record.end_date:
+                if record.end_date <= record.start_date:
+                    raise ValidationError("End date must be after start date")
     
     def mark_as_draft(self):
         """Mark Lease as Draft"""
@@ -177,4 +188,30 @@ class Lease(models.Model):
         }
 
         return action
+
+
+    def send_reminder_email(self):
+        template_xml_id = 'real_estate.email_template_payment_upcoming'
+        if not template_xml_id:
+            return
+            
+        template = self.env.ref(template_xml_id, raise_if_not_found=False)
+        if not template:
+            return
+
+        for lease in self:
+            if not lease.tenant_id.email:
+                lease.message_post(body="Could not send reminder: Tenant has no email.")
+                continue
+            template.send_mail(lease.id, force_send=True)
+            lease.last_reminder_sent = fields.Date.today()
+
+    def _cron_auto_expire_leases(self):
+        """Scheduled action - expire leases whose end date has passed"""
+        today = fields.Date.today()
+        expired_leases = self.search([
+            ('end_date', '<', today),
+        ])
+        for lease in expired_leases:
+            lease.write({'state': 'expired'})
 

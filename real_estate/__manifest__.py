@@ -23,13 +23,16 @@ Long description of module's purpose
     'license': 'LGPL-3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','crm','mail','website','portal'],
+    'depends': ['base','crm','mail','website','portal','base_automation'],
 
     # always loaded
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'data/mail_template_data.xml',
         'data/website_menu_data.xml',
+        'data/lease_automation.xml',
+        'data/ir_cron.xml',
         'wizard/maintenance_wizard_view.xml',
         'wizard/payment_wizard.xml',
         'views/tenant_templates.xml',
