@@ -40,6 +40,7 @@
                         type="object"
                         class="oe_highlight"
                         invisible="state != 'active'"/>
+                <button name="action_print_lease_summary" string="Print Summary" type="object" class="btn-primary" icon="fa-print"/>
 
 
             </header>

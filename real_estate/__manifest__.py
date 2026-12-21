@@ -14,7 +14,14 @@ Long description of module's purpose
         'web.assets_frontend': [
             'real_estate/static/src/css/portal.css',
         ],
+        
     },
+
+        'external_dependencies': {
+        'python': ['xlsxwriter'],  # or 'openpyxl'
+    }, 
+
+
     # Categories can be used to filter modules in modules listing
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
@@ -23,7 +30,7 @@ Long description of module's purpose
     'license': 'LGPL-3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','crm','mail','website','portal','base_automation'],
+    'depends': ['base','crm','mail','website','portal','base_automation','sale'],
 
     # always loaded
     'data': [
@@ -35,6 +42,13 @@ Long description of module's purpose
         'data/ir_cron.xml',
         'wizard/maintenance_wizard_view.xml',
         'wizard/payment_wizard.xml',
+        'wizard/maintenance_bulkview.xml',
+        'wizard/lease_bulk_wizard.xml',
+        'report_methods/property_report_template.xml',
+        'report_methods/report.xml',
+        'report_methods/tenant_report_template.xml',
+        'report_methods/lease_report_template.xml',
+        'report_methods/sale_report_inherit.xml',
         'views/tenant_templates.xml',
         'views/property_templates.xml',
         'views/portal_payment.xml',

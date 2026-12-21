@@ -21,8 +21,9 @@
                     </group>
                     <group>
                         <field name="tenant_phone"/>
+                        <field name="actualcost"/>
                     </group>
-                </group>
+                </group> 
                 <group string="Description of Issue">
                     <field name="description" placeholder="Describe the issue in detail..."/>
                 </group>
@@ -40,4 +41,5 @@
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
+    
 </odoo>

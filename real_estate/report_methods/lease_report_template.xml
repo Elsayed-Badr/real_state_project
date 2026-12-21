@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_lease_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Lease Summary: <span t-field="o.name"/></h2>
+
+                        <!-- Lease Information -->
+                        <table class="table table-bordered table-sm mt-4">
+                            <thead>
+                                <tr class="table-active">
+                                    <th colspan="4">Lease Information</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Property</strong></td>
+                                    <td><span t-field="o.property_id"/></td>
+                                    <td><strong>Tenant</strong></td>
+                                    <td><span t-field="o.tenant_id"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Start Date</strong></td>
+                                    <td><span t-field="o.start_date"/></td>
+                                    <td><strong>End Date</strong></td>
+                                    <td><span t-field="o.end_date"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Monthly Rent</strong></td>
+                                    <td><span t-field="o.monthly_rent" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    <td><strong>Deposit Paid</strong></td>
+                                    <td><span t-field="o.deposit_paid" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Amount Paid</strong></td>
+                                    <td><span t-field="o.amount_paid" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    <td><strong>Status</strong></td>
+                                    <td>
+                                        <t t-set="state_color" t-value="{'active': '#28a745', 'draft': '#ffc107', 'expired': '#dc3545'}.get(o.state, '#6c757d')"/>
+                                        <span t-field="o.state" t-attf-style="font-weight: bold; color: {{ state_color }};"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            </table>
+                        <!-- Lease Payments -->
+
+                        <h4 class="mt-4">Lease Payments</h4>
+                        <table t-if="o.payment_ids" class="table table-bordered table-sm">
+                            <thead>
+                                <tr class="table-active">
+                                    <th>Reference</th>
+                                    <th>Due Date</th>
+                                    <th>Payment Date</th>
+                                    <th>Payment Method</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.payment_ids" t-as="pay">
+                                    <tr>
+                                        <td><span t-field="pay.name"/></td>
+                                        <td><span t-field="pay.due_date"/></td>
+                                        <td><span t-field="pay.payment_date"/></td>
+                                        <td><span t-field="pay.payment_method_id"/></td>
+                                        <td><span t-field="pay.amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    </tr>
+                                </t>
+                                <tr class="table-active">
+                                    <td colspan="4"><strong>Total Payments</strong></td>
+                                    <td><strong><span t-field="o.total_payment" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">No payments</p>
+
+                        <!-- Maintenance -->
+                        <h4 class="mt-4">Maintenance Requests</h4>
+                        <table t-if="lease_maintenance[o.id]" class="table table-bordered table-sm">
+                            <thead>
+                                <tr class="table-active">
+                                    <th>Reference</th>
+                                    <th>Issue Type</th>
+                                    <th>Status</th>
+                                    <th>Actual Cost</th>
+                                    <th>Total Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="lease_maintenance[o.id]" t-as="req">
+                                    <tr>
+                                        <td><span t-field="req.name"/></td>
+                                        <td><span t-field="req.issue_type"/></td>
+                                        <td><span t-field="req.state"/></td>
+                                        <td><span t-field="req.actual_cost" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                        <td><span t-field="req.total_cost" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                    </tr>
+                                </t>
+                                <tr class="table-active">
+                                    <td colspan="4"><strong>Total Maintenance Amount</strong></td>
+                                    <td><strong><span t-field="o.total_maintenance_costs" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">No maintenance requests</p>
+
+                        <p class="text-muted mt-4">
+                            <small>Generated on <span t-esc="context_timestamp(report_date).strftime('%Y-%m-%d %H:%M')"/></small>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

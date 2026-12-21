@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-
+from odoo.exceptions import ValidationError, UserError, AccessError
 
 class RealStatePaymentMethod(models.Model):
     _name = 'lease.payment.method'
@@ -31,6 +31,8 @@ class LeasePayment(models.Model):
         ondelete='cascade',
         tracking=True
     )
+
+    
 
     due_date = fields.Date(
         string='Due Date',
@@ -69,3 +71,14 @@ class LeasePayment(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('lease.payment') or 'New'
 
         return super().create(vals_list)
+
+
+    @api.constrains('payment_method_id', 'lease_id')
+    def _check_dates(self):
+        """Ensure end date is after start date"""
+        for record in self:
+            tenant = record.lease_id.tenant_id
+            if record.payment_method_id and tenant.prefred_payment_method:
+                if tenant.prefred_payment_method.id != record.payment_method_id.id:
+                    raise ValidationError(f"The preferred payment method for {tenant.name} is {tenant.prefred_payment_method.name}.")
+

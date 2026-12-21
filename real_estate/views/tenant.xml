@@ -11,6 +11,7 @@
                 <field name="email" width="200px"/>
                 <field name="phone" width="130px"/>
                 <field name="paid_amount" width="110px"/>
+                <field name="prefred_payment_method" width="110px"/>
                 <field name="mobile" width="100px"/>
                 <field name="city" width="100px"/>
                 <field name="date_joined" width="110px"/>
@@ -35,6 +36,7 @@
                             string="Tenant Name"
                             type="object"
                             class="oe_highlight"/>
+                    <button name="action_print_tenant_summary" string="Print Summary" type="object" class="btn-primary"/>
                 </header>
 
                 <sheet>
@@ -79,6 +81,7 @@
                             <field name="mobile"/>
                             <field name="city"/>
                             <field name="paid_amount"/>
+                            <field name="prefred_payment_method"/>
                         </group>
 
                         <group>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_inherit"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@id='informations']" position="inside">
+            <div class="col-auto col-3 mw-100 mb-2">
+                <strong>Source:</strong><br/>
+                <span t-field="doc.origin"/>
+            </div>
+            <div class="col-auto col-3 mw-100 mb-2">
+                <strong>Customer Name:</strong><br/>
+                <span t-field="doc.partner_id.name"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

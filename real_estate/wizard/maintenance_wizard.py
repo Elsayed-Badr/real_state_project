@@ -25,11 +25,12 @@ class MaintenanceRequestWizard(models.TransientModel):
     
     preferred_date = fields.Date()
     tenant_phone = fields.Char()
+    actualcost = fields.Float()
     
     def action_submit_request(self):
         self.ensure_one()
         
-        maintenance_request = self.env['maintenance.request'].create({
+        maintenance_request = self.env['real_estate.maintenance.request'].create({
             'property_id': self.property_id.id,
             'lease_id': self.lease_id.id,
             'issue_type': self.issue_type,
@@ -37,6 +38,7 @@ class MaintenanceRequestWizard(models.TransientModel):
             'urgency': self.urgency,
             'preferred_date': self.preferred_date,
             'tenant_phone': self.tenant_phone,
+            'actual_cost': self.actualcost,
             'state': 'submitted',
         })
 

@@ -29,7 +29,8 @@
                 <header>
                     <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
                     <button name="mark_as_unavailable" string="Mark as Unavailable" type="object" invisible="not available" class="oe_highlight"/>                
-                    <button name="get_available_property" string="Available Property" type="object" class="oe_highlight"/>                
+                    <button name="get_available_property" string="Available Property" type="object" class="oe_highlight"/> 
+                    <button name="action_print_property_summary" string="Print PDF Report" type="object" class="btn-primary"/>               
                 </header>
                     
 
@@ -159,8 +160,15 @@
         </field>
     </record>
 
-
-    <!-- Property Action (Links views together) -->
+    <record id="action_property_unactive" model="ir.actions.server">
+        <field name="name">Available</field>
+        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="binding_model_id" ref="model_real_estate_property"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.marke_avaliable()</field>
+    </record>
+  
     <record id="action_property" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">real_estate.property</field>

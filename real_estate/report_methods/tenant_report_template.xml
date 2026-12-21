@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_tenant_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-9">
+                                <h2>Tenant Summary: <span t-field="o.name"/></h2>
+                            </div>
+                            <div class="col-3 text-end">
+                                <img t-if="o.image" t-att-src="image_data_uri(o.image)" style="max-height: 100px;"/>
+                            </div>
+                        </div>
+
+                        <!-- Tenant Information -->
+                        <table class="table table-bordered table-sm mt-4">
+                            <thead>
+                                <tr class="table-active">
+                                    <th colspan="4">Tenant Information</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="width: 20%;"><strong>Email</strong></td>
+                                    <td style="width: 30%;"><span t-field="o.email"/></td>
+                                    <td style="width: 20%;"><strong>City</strong></td>
+                                    <td style="width: 30%;"><span t-field="o.city"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Phone</strong></td>
+                                    <td><span t-field="o.phone"/></td>
+                                    <td><strong>Mobile</strong></td>
+                                    <td><span t-field="o.mobile"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Date of Birth</strong></td>
+                                    <td><span t-field="o.date_of_birth"/></td>
+                                    <td><strong>Age</strong></td>
+                                    <td><span t-field="o.age"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Date Joined</strong></td>
+                                    <td><span t-field="o.date_joined"/></td>
+                                    <td><strong>Status</strong></td>
+                                    <td>
+                                        <span t-if="o.active" style="color: #28a745; font-weight: bold;">Active</span>
+                                        <span t-else="" style="color: #dc3545; font-weight: bold;">Archived</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Property Type</strong></td>
+                                    <td><span t-field="o.property_type"/></td>
+                                    <td><strong>Payment Method</strong></td>
+                                    <td><span t-field="o.prefred_payment_method"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Notes</strong></td>
+                                    <td colspan="3"><span t-field="o.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Leases -->
+                        <h4 class="mt-4">Leases</h4>
+                        <table t-if="tenant_leases[o.id]" class="table table-bordered table-sm">
+                            <thead>
+                                <tr class="table-active">
+                                    <th>Property</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Monthly Rent</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="tenant_leases[o.id]" t-as="lease">
+                                    <tr>
+                                        <td><span t-field="lease.property_id"/></td>
+                                        <td><span t-field="lease.start_date"/></td>
+                                        <td><span t-field="lease.end_date"/></td>
+                                        <td>
+                                            <span t-field="lease.monthly_rent"
+                                                  t-options="{'widget': 'monetary', 'display_currency': lease.property_id.currency_id}"/>
+                                        </td>
+                                        <td>
+                                            <t t-set="state_color" t-value="{'active': '#28a745', 'draft': '#ffc107', 'expired': '#dc3545'}.get(lease.state, '#6c757d')"/>
+                                            <span t-field="lease.state" t-attf-style="font-weight: bold; color: {{ state_color }};"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">No leases</p>
+
+                        <!-- Footer -->
+                        <p class="text-muted mt-4">
+                            <small>Generated on <span t-esc="context_timestamp(report_date).strftime('%Y-%m-%d %H:%M')"/></small>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

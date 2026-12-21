@@ -23,10 +23,15 @@ class Tenant(models.Model):
     city = fields.Char(string='City', tracking=True)
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True, tracking=True)
     date_of_birth = fields.Date(string='Date of Birth', tracking=True)
-    age = fields.Integer(string = 'Age', readonly=True, tracking=True)
+    age = fields.Integer(string = 'Age', readonly=True,compute='_compute_age')
     notes = fields.Text(string='Notes', tracking=True)
     active = fields.Boolean(string='Active', default=True, tracking=True)
     image = fields.Image(string="Tenant Image")
+
+    prefred_payment_method= fields.Many2one(
+        'lease.payment.method',
+        string='Preferred Payment Method'
+    )
 
 ############Sql Constraints [Validation]######################################################3
     _sql_constraints = [
@@ -68,6 +73,10 @@ class Tenant(models.Model):
                 record.write({'notes': "Is Active"})
             else:
                 record.write({'notes': record.name})
+
+    def action_print_tenant_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_tenant_summary').report_action(self)
 
 ############################################################################
     lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')
@@ -156,16 +165,16 @@ class Tenant(models.Model):
     #     return records
 
 
-    def write(self, vals):
-        result = super().write(vals)
+    # def write(self, vals):
+    #     result = super().write(vals)
 
-        if 'date_of_birth' in vals:
-            for record in self:
-                if record.date_of_birth:
-                    record.age = date.today().year - record.date_of_birth.year
-                else:
-                    record.age = 0
-        return result
+    #     if 'date_of_birth' in vals:
+    #         for record in self:
+    #             if record.date_of_birth:
+    #                 record.age = date.today().year - record.date_of_birth.year
+    #             else:
+    #                 record.age = 0
+    #     return result
 
     def copy(self, default=None):
         default = dict(default or {})

@@ -50,6 +50,9 @@ class Lease(models.Model):
     payment_ids = fields.One2many ('lease.payment','lease_id', string='Payemts')
     next_payment_date = fields.Date(string='Next Payment Date')
     last_reminder_sent = fields.Date(string='Last Reminder Sent', readonly=True, copy=False)
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
+    maintenance_ids = fields.One2many('real_estate.maintenance.request', 'lease_id', string='Maintenance Requests')
+    total_maintenance_costs = fields.Float(string='Total Maintenance Cost', compute='_compute_total_maintenance_costs',store = True)
 
 
     @api.depends('payment_ids.amount', 'payment_ids')
@@ -214,4 +217,13 @@ class Lease(models.Model):
         ])
         for lease in expired_leases:
             lease.write({'state': 'expired'})
+
+    @api.depends('maintenance_ids.total_cost')
+    def _compute_total_maintenance_costs(self):
+        for record in self:
+            record.total_maintenance_costs = sum(record.maintenance_ids.mapped('total_cost'))
+
+    def action_print_lease_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_lease_summary').report_action(self)
 
