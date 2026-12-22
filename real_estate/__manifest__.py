@@ -30,7 +30,7 @@ Long description of module's purpose
     'license': 'LGPL-3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','crm','mail','website','portal','base_automation','sale'],
+    'depends': ['base','crm','mail','website','portal','base_automation','sale','account'],
 
     # always loaded
     'data': [
@@ -49,6 +49,7 @@ Long description of module's purpose
         'report_methods/tenant_report_template.xml',
         'report_methods/lease_report_template.xml',
         'report_methods/sale_report_inherit.xml',
+        'report_methods/invoice_report_inherit.xml',
         'views/tenant_templates.xml',
         'views/property_templates.xml',
         'views/portal_payment.xml',
