@@ -26,8 +26,9 @@ class Property(models.Model):
     available_from = fields.Date(string='Available From')
     deposit_required = fields.Float(string='Security Deposit')
     currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
-
+    external_id = fields.Char(string='External Id')
     image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
+    created_from_api = fields.Boolean(string='Created From Mobile', readonly=True,copy=False)
 
 ##############################################################################################################
     @api.onchange('monthly_rent')
@@ -182,3 +183,17 @@ class Property(models.Model):
     def action_print_property_summary(self):
         self.ensure_one()
         return self.env.ref('real_estate.action_report_property_summary').report_action(self)
+
+        
+
+    def get_created_source(self):
+        self.ensure_one()
+        return 'Mobile App' if self.created_from_api else 'Internal System'
+
+
+    def action_export_excel(self):
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/real_estate/property/excel_export/{self.id}',
+            'target': 'self',
+        }

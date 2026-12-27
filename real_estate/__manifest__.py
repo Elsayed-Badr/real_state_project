@@ -44,6 +44,7 @@ Long description of module's purpose
         'wizard/payment_wizard.xml',
         'wizard/maintenance_bulkview.xml',
         'wizard/lease_bulk_wizard.xml',
+        'wizard/lease_report_wizard.xml',
         'report_methods/property_report_template.xml',
         'report_methods/report.xml',
         'report_methods/tenant_report_template.xml',

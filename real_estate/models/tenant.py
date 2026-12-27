@@ -27,11 +27,12 @@ class Tenant(models.Model):
     notes = fields.Text(string='Notes', tracking=True)
     active = fields.Boolean(string='Active', default=True, tracking=True)
     image = fields.Image(string="Tenant Image")
-
+    external_id = fields.Char(string="External Id")
     prefred_payment_method= fields.Many2one(
         'lease.payment.method',
         string='Preferred Payment Method'
     )
+    created_from_api = fields.Boolean(string='Created From Mobile', readonly=True, copy=False)
 
 ############Sql Constraints [Validation]######################################################3
     _sql_constraints = [
@@ -187,7 +188,19 @@ class Tenant(models.Model):
 
         return super().copy(default)
 
+        
+
+    def get_created_source(self):
+        self.ensure_one()
+        return 'Mobile App' if self.created_from_api else 'Internal System'
     
+
+    def action_export_excel(self):
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/real_estate/tenant/excel_export/{self.id}',
+            'target': 'self',
+        }
 
 
 # @api.model_create_multi

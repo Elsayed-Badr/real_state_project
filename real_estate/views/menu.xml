@@ -54,6 +54,20 @@
           action="payment_method_action"
           sequence="20"/>
 
+<menuitem
+    id="menu_real_estate_reports"
+    name="Reports"
+    parent="menu_real_estate_root"
+    sequence="60"
+/>
+
+<menuitem id="menu_lease_report"
+            name="Lease Report"
+            parent="menu_real_estate_reports"
+            action="action_lease_report_wizard"
+            sequence="20"/>
+
+
 
 
 </odoo>

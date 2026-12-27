@@ -15,7 +15,7 @@
                 <field name="available"/>
                 <field name="square_feet"/>
                 <field name="agent_id"/>
-                                
+                <field name="created_from_api" optional="show"/>
             </tree>
         </field>
     </record>
@@ -28,23 +28,23 @@
             <form string="Property">
                 <header>
                     <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
-                    <button name="mark_as_unavailable" string="Mark as Unavailable" type="object" invisible="not available" class="oe_highlight"/>                
-                    <button name="get_available_property" string="Available Property" type="object" class="oe_highlight"/> 
-                    <button name="action_print_property_summary" string="Print PDF Report" type="object" class="btn-primary"/>               
+                    <button name="mark_as_unavailable" string="Mark as Unavailable" type="object" invisible="not available" class="oe_highlight"/>
+                    <button name="get_available_property" string="Available Property" type="object" class="oe_highlight"/>
+                    <button name="action_print_property_summary" string="Print PDF Report" type="object" class="btn-primary"/>
+                    <button name="action_export_excel" string="Download Excel Report" type="object" class="btn-primary"/>
+
                 </header>
-                    
 
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                     <button name="action_view_leases"
-                        type="object"
-                        class="oe_stat_button"
-                        icon="fa-file-text-o"
-                        invisible="lease_count == 0">
-                        <field name="lease_count" widget="statinfo" string="Leases"/>
-                        
+                        <button name="action_view_leases"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o"
+                                invisible="lease_count == 0">
+                            <field name="lease_count" widget="statinfo" string="Leases"/>
                         </button>
-                    </div>    
+                    </div>
                     <field name="image_1920" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
                         <h1>
@@ -54,39 +54,31 @@
 
                     <group string="Property Details">
                         <group>
-                            <field name="property_type" />
+                            <field name="property_type"/>
                             <field name="bedrooms"/>
-                            <field name="available" readonly= "True"/>
-                            <field name="square_feet"/>  
-                    <div class="oe_title">
-                        <h1>
-                            <field name="name" placeholder="Property Name"/>
-                        </h1>
-                    </div>                   
-                            
+                            <field name="available" readonly="True"/>
+                            <field name="square_feet"/>
                         </group>
 
                         <group string="Aditional Info">
                             <field name="agent_id"/>
                             <field name="price"/>
-                          </group>
+                        </group>
 
                         <group string="Other">
                             <field name="bathrooms"/>
                             <field name="created_date"/>
                             <field name="available_from"/>
                             <field name="deposit_required"/>
+                            <field name="created_from_api"/>
+                            <field name="create_uid" readonly="1"/>
                         </group>
-
-
                     </group>
-                
+
                     <notebook>
                         <page string="Description">
-
                             <field name="description"/>
-                            
-                        </page> 
+                        </page>
                         <page string="Leads Ids">
                             <field name="lease_ids" readonly="true">
                                 <tree create="false" edit="false" delete="false">
@@ -98,7 +90,6 @@
                             </field>
                         </page>
                     </notebook>
-
                 </sheet>
 
                 <div class="oe_chatter">
@@ -106,12 +97,11 @@
                     <field name="activity_ids"/>
                     <field name="message_ids"/>
                 </div>
-
             </form>
         </field>
     </record>
 
-    <!-- property Kanban View -->
+    <!-- Property Kanban View -->
     <record id="view_Property_kanban" model="ir.ui.view">
         <field name="name">real_estate.property.kanban</field>
         <field name="model">real_estate.property</field>
@@ -141,7 +131,7 @@
         </field>
     </record>
 
-     <!-- Property Search View -->
+    <!-- Property Search View -->
     <record id="view_property_search" model="ir.ui.view">
         <field name="name">real_estate.property.search</field>
         <field name="model">real_estate.property</field>
@@ -152,6 +142,11 @@
                 <separator/>
                 <filter string="Avilable" name="available" domain="[('available', '=', True)]"/>
                 <filter string="Not Avilable" name="unavilable" domain="[('available', '=', False)]"/>
+
+                <separator/>
+                <filter string="Mobile App" name="from_mobile" domain="[('created_from_api', '=', True)]"/>
+                <filter string="Internal System" name="from_internal" domain="[('created_from_api', '=', False)]"/>
+
                 <group expand="0" string="Group By">
                     <filter string="Property Type" name="group_property_type" context="{'group_by': 'property_type'}"/>
                     <filter string="Availability" name="group_available" context="{'group_by': 'available'}"/>
@@ -168,7 +163,7 @@
         <field name="state">code</field>
         <field name="code">records.marke_avaliable()</field>
     </record>
-  
+
     <record id="action_property" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">real_estate.property</field>
