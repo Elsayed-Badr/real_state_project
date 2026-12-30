@@ -4,7 +4,7 @@ import odoo
 from odoo import http, fields
 from odoo.http import request
 
-from .common import TOKEN, check_api_key
+from .common import  check_api_key
 
 
 class LeaseAPI(http.Controller):

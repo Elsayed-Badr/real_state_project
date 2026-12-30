@@ -2,7 +2,7 @@ from functools import wraps
 
 from odoo.http import request
 
-TOKEN = "18cb047b5d3a06c7d3b8024bbe0faac5cf10b69a"
+# TOKEN = "18cb047b5d3a06c7d3b8024bbe0faac5cf10b69a"
 
 
 def check_api_key(func):
